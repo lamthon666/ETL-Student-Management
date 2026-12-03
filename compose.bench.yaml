@@ -1,0 +1,60 @@
+
+name: etl-bench
+
+services:
+
+  db:
+    image: mysql:8.4
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+      MYSQL_ROOT_HOST: "%"
+
+    volumes:
+      - benchmark_mysql_data:/var/lib/mysql
+
+      - ./database/finance.sql:/docker-entrypoint-initdb.d/01-finance.sql:ro
+
+      - ./database/warehouse.sql:/docker-entrypoint-initdb.d/02-warehouse.sql:ro
+
+      - ./database/advanced.sql:/docker-entrypoint-initdb.d/03-advanced.sql:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          mysql -h 127.0.0.1 -uroot
+          -p"$$MYSQL_ROOT_PASSWORD"
+          -e "SELECT 1 FROM data_warehouse.etl_runs LIMIT 1"
+          > /dev/null 2>&1
+
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+      ETL_BENCH: "1"
+
+    volumes:
+      - ./docker-bench/data:/app/data
+      - ./docker-bench/output:/app/output
+      - ./docker-bench/state:/app/.etl_state
+
+    command: ["python", "benchmark.py", "--help"]
+
+volumes:
+  benchmark_mysql_data:

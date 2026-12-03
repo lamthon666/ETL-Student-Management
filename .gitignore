@@ -1,0 +1,34 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.docker.example
+
+# ETL cache and output
+.etl_state/
+output/
+
+# Docker runtime data
+docker-work/
+docker-bench/
+
+# IDE
+.vscode/
+.idea/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Evidence and archives
+evidence/
+*.zip
