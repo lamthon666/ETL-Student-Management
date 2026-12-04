@@ -23,3 +23,5 @@ docker-bench/
 *.pdf
 *.pptx
 *.zip
+docker-test/
+evidence/

@@ -29,6 +29,6 @@ docker-bench/
 .coverage
 htmlcov/
 
-# Evidence and archives
-evidence/
+# Archives and Docker test
 *.zip
+docker-test/
